@@ -1,0 +1,79 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "solution.schema.json",
+  "title": "Эталонное решение (solutions/<run_id>/<variant_id>_<task_id>_solution.json)",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "run_id",
+    "variant_id",
+    "task_id",
+    "artifact_id",
+    "r_version",
+    "script",
+    "task_file",
+    "data_file",
+    "method",
+    "hypotheses",
+    "assumptions",
+    "results",
+    "decision",
+    "interpretation",
+    "r_code",
+    "formatted"
+  ],
+  "properties": {
+    "schema_version": { "type": "string", "const": "1.0" },
+    "run_id": { "type": "string", "minLength": 1 },
+    "variant_id": { "type": "string", "pattern": "^V[0-9]+$" },
+    "task_id": { "type": "string", "enum": ["T1", "T2", "T3"] },
+    "artifact_id": { "type": "string", "pattern": "^V[0-9]+_T[1-3]$" },
+    "r_version": { "type": "string" },
+    "script": { "type": "string", "minLength": 1 },
+    "task_file": { "type": "string", "minLength": 1 },
+    "data_file": { "type": "string", "minLength": 1 },
+    "method": {
+      "type": "object",
+      "required": ["id", "title", "r_function"],
+      "properties": {
+        "id": { "type": "string", "enum": ["welch_t_test", "paired_t_test", "pearson_chi_square"] },
+        "title": { "type": "string" },
+        "r_function": { "type": "string" }
+      }
+    },
+    "hypotheses": {
+      "type": "object",
+      "required": ["h0", "h1"]
+    },
+    "assumptions": { "type": "object" },
+    "results": {
+      "type": "object",
+      "required": ["statistic", "df", "p_value", "alpha"],
+      "properties": {
+        "statistic": { "type": "number" },
+        "df": { "type": "number" },
+        "p_value": { "type": "number", "minimum": 0, "maximum": 1 },
+        "alpha": { "type": "number" }
+      },
+      "description": "Числа хранятся с полной точностью R; округляются только строки в formatted."
+    },
+    "decision": {
+      "type": "object",
+      "required": ["reject_h0", "decision_key", "text"],
+      "properties": {
+        "reject_h0": { "type": "boolean" },
+        "decision_key": { "type": "string", "enum": ["reject_h0", "not_reject_h0"] },
+        "text": { "type": "string" }
+      }
+    },
+    "interpretation": { "type": "string" },
+    "r_code": { "type": "string" },
+    "formatted": {
+      "type": "object",
+      "required": ["statistic", "df", "p_value", "alpha", "decision_text"],
+      "description": "Строки для материалов преподавателя и студентов: статистика — 3 знака, df — 3 знака для Уэлча и целое для T2/T3, p-value — 4 знака или < 0,0001."
+    },
+    "warnings": { "type": "array", "items": { "type": "string" } }
+  },
+  "additionalProperties": true
+}

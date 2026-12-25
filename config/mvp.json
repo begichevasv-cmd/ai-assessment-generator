@@ -1,0 +1,191 @@
+{
+  "version": "0.2",
+  "discipline": "Анализ данных",
+  "topic": "Проверка статистических гипотез",
+  "audience": "Студенты бакалавриата направления «Бизнес-информатика»",
+  "variants": 5,
+  "tasks_per_variant": 3,
+  "duration_minutes": 40,
+  "difficulty": "medium",
+  "software": "R",
+  "r_version": "4.2.2",
+  "max_revision_cycles": 3,
+  "alpha": 0.05,
+  "decision_rule": {
+    "reject_h0_if": "p_value <= alpha",
+    "otherwise_text": "нет оснований отклонить H0",
+    "use_unrounded_p_value_for_decision": true
+  },
+  "numeric_format": {
+    "store_full_precision": true,
+    "rounding_stage": "only_in_teacher_and_student_materials",
+    "presentation_decimal_mark": ",",
+    "statistic_decimals": 3,
+    "df_decimals": {
+      "welch_t_test": 3,
+      "paired_t_test": 0,
+      "pearson_chi_square": 0
+    },
+    "df_decimal_tasks": ["T1"],
+    "df_integer_tasks": ["T2", "T3"],
+    "p_value_decimals": 4,
+    "p_value_less_than_threshold": 0.0001,
+    "p_value_less_than_text": "< 0,0001"
+  },
+  "tasks": [
+    {
+      "id": "T1",
+      "title": "Сравнение двух независимых выборок",
+      "reference_method": "welch_t_test",
+      "reference_test_name": "t-критерий Уэлча",
+      "r_function": "stats::t.test",
+      "r_arguments": {
+        "alternative": "two.sided",
+        "var.equal": false
+      },
+      "groups": 2,
+      "n_per_group": 30,
+      "alternative": "two_sided"
+    },
+    {
+      "id": "T2",
+      "title": "Сравнение двух зависимых выборок",
+      "reference_method": "paired_t_test",
+      "reference_test_name": "парный t-критерий",
+      "r_function": "stats::t.test",
+      "r_arguments": {
+        "paired": true,
+        "alternative": "two.sided"
+      },
+      "pairs": 30,
+      "alternative": "two_sided",
+      "difference_definition": "after - before"
+    },
+    {
+      "id": "T3",
+      "title": "Проверка связи категориальных переменных",
+      "reference_method": "pearson_chi_square",
+      "reference_test_name": "критерий хи-квадрат Пирсона",
+      "r_function": "stats::chisq.test",
+      "r_arguments": {
+        "correct": false
+      },
+      "table": "2x3",
+      "n": 100,
+      "min_expected_frequency": 5,
+      "alternative": "association",
+      "alternative_note": "H0: независимость категориальных переменных; H1: связь (зависимость) переменных; двусторонняя постановка не задаётся"
+    }
+  ],
+  "student_materials": {
+    "forbid_reference_test_name": true,
+    "student_chooses_and_justifies_method": true,
+    "normality_assumption_stated_as_met": ["T1", "T2"],
+    "actual_normality_diagnostics_by_system": ["T1", "T2"],
+    "student_checks_expected_frequencies": ["T3"],
+    "independence_justified_by_design_not_identifier_uniqueness": true,
+    "conditions_path": "tasks/<run_id>/<variant_id>_<task_id>.json",
+    "data_path": "data/<run_id>/<variant_id>_<task_id>.csv"
+  },
+  "data_selection": {
+    "diagnostics_scope": {
+      "T1": "each_group_separately",
+      "T2": "differences_after_minus_before",
+      "T3": "contingency_table_and_expected_frequencies"
+    },
+    "criteria": {
+      "missing_values_allowed": false,
+      "nonzero_variance_required": true,
+      "shapiro_wilk_p_greater_than": 0.05,
+      "max_abs_skewness": 1.0,
+      "skewness_definition": "moment coefficient g1 = m3 / m2^(3/2)",
+      "tukey_outer_fence_iqr_multiplier": 3.0,
+      "tukey_quartile_type": 7,
+      "t3_min_expected_frequency": 5,
+      "structure_valid_required": true
+    },
+    "criteria_are_selection_rules_not_universal_test_conditions": true,
+    "forbidden_p_value_interval": [0.04, 0.06],
+    "forbidden_p_value_interval_applies_to": "main_test_only",
+    "generation": {
+      "distribution_for_t1_t2": "normal",
+      "base_seed_field": "base_seed",
+      "attempt_seed_rule": "seed_used = base_seed + attempt - 1",
+      "save_actual_seed_used": true,
+      "target_outcomes": ["reject_h0", "not_reject_h0"],
+      "default_max_attempts": 100,
+      "explicit_error_on_exhaustion": true,
+      "target_outcome_is_not_proof": true,
+      "rng_kind": {
+        "kind": "Mersenne-Twister",
+        "normal_kind": "Inversion",
+        "sample_kind": "Rejection"
+      }
+    }
+  },
+  "review": {
+    "modes": ["smoke_test", "single_task", "full_review"],
+    "mode_descriptions": {
+      "smoke_test": "Проверка взаимодействия агентов на минимальном наборе артефактов (1–3 артефакта, обычно V1).",
+      "single_task": "Углублённая проверка одного задания одного варианта.",
+      "full_review": "Проверка полного комплекта 5 вариантов × 3 задания и сопоставимости вариантов."
+    },
+    "check_statuses": ["pass", "fail", "not_applicable", "not_verified"],
+    "overall_statuses": ["pass", "needs_fix", "unresolved"],
+    "status_rules": {
+      "not_applicable": "Проверка не предусмотрена текущим режимом или типом задания; это не ошибка.",
+      "not_verified": "Обязательный материал отсутствует или проверка не может быть выполнена (в том числе Reviewer не может фактически вычислить MD5, перезапустить статистику или подтвердить работоспособность R-кода без R/shell); не позволяет объявить проверку успешно завершённой.",
+      "pass_overall_requires": "Нет fail, нет not_verified по обязательным проверкам, нет critical/major замечаний.",
+      "reviewer_must_not_claim": "Reviewer не заявляет о выполненных MD5-вычислениях, перезапуске расчётов, проверке работоспособности R-кода или подтверждении воспроизводимости генерации, если они фактически не выполнены; он проводит методическую экспертизу, читает оригиналы и сопоставляет уже имеющиеся доказательства вычислений."
+    }
+  },
+  "artifacts": {
+    "sections": {
+      "student": [
+        "tasks/<run_id>/<variant_id>_<task_id>.json",
+        "data/<run_id>/<variant_id>_<task_id>.csv"
+      ],
+      "internal": [
+        "specs/<run_id>/specification.json",
+        "generation/<run_id>/<variant_id>_<task_id>_request.json",
+        "generation/<run_id>/<variant_id>_<task_id>_metadata.json"
+      ],
+      "teacher": [
+        "solutions/<run_id>/<variant_id>_<task_id>_solution.json",
+        "reviews/<run_id>/review.json",
+        "reviews/<run_id>/review.md",
+        "reports/<run_id>/",
+        "output/"
+      ]
+    },
+    "solver_must_not_receive": [
+      "target_outcome",
+      "generation metadata",
+      "expected answers",
+      "reviewer reports"
+    ],
+    "solver_input_policy": "Solver получает только общую спецификацию (без конкретных target_outcome по артефактам), условия заданий и CSV-файлы; конкретные target_outcome передаются отдельно Generator, внутренние метаданные генерации и целевой исход Solver не передаются; инструкции по доработке не должны раскрывать ожидаемый численный результат или target_outcome.",
+    "generation_request_artifact": "При использовании scripts/generate_data.R файл generation/<run_id>/<variant_id>_<task_id>_request.json сохраняется как обязательный внутренний артефакт.",
+    "full_precision_in_json": true,
+    "schemas_directory": "docs/schemas/"
+  },
+  "comparability": {
+    "forbidden_p_value_interval": [0.04, 0.06],
+    "forbidden_p_value_interval_applies_to": "main_test_only",
+    "require_reject_and_not_reject_in_each_variant": true,
+    "require_unique_datasets": true,
+    "formal_criteria_are_not_proof_of_empirical_equivalence": true
+  },
+  "grading": {
+    "max_per_task": 10,
+    "max_total": 30,
+    "criteria": [
+      { "id": "hypotheses", "title": "Формулировка статистических гипотез", "points": 2 },
+      { "id": "method", "title": "Выбор и обоснование метода", "points": 2 },
+      { "id": "r_code", "title": "Корректность кода на R", "points": 2 },
+      { "id": "statistic_and_p_value", "title": "Статистика критерия и p-value", "points": 2 },
+      { "id": "decision_and_interpretation", "title": "Статистическое решение и содержательная интерпретация", "points": 2 }
+    ],
+    "alternative_solutions_expert_evaluation": "Методологически обоснованные альтернативные решения подлежат экспертной оценке преподавателем и не должны автоматически считаться ошибочными только из-за несовпадения с эталонным методом."
+  }
+}

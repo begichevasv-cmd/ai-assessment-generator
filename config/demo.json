@@ -1,0 +1,114 @@
+{
+  "version": "0.1",
+  "mode": "demo",
+  "description": "Упрощённая демонстрационная версия для курсов повышения квалификации. Отделена от полного MVP (config/mvp.json) и не заменяет его параметры.",
+  "discipline": "Анализ данных",
+  "topic": "Проверка статистических гипотез",
+  "variants": 2,
+  "variant_ids": ["V1", "V2"],
+  "tasks_per_variant": 1,
+  "task": {
+    "task_id": "T1",
+    "title": "Сравнение средних двух независимых выборок",
+    "reference_method": "welch_t_test",
+    "reference_test_name": "t-критерий Уэлча",
+    "groups": 2,
+    "n_per_group": 30,
+    "alternative": "two_sided",
+    "alpha": 0.05,
+    "student_software": "R",
+    "normality_assumption_stated_as_met": true,
+    "reference_test_name_forbidden_in_student_materials": true
+  },
+  "output_formats": ["md", "csv", "R"],
+  "output_directory": "examples/demo",
+  "artifact_paths": {
+    "specification": "examples/demo/specs/<run_id>.md",
+    "variant": "examples/demo/variants/<run_id>_<variant_id>_T1.md",
+    "data": "examples/demo/data/<run_id>_<variant_id>_T1.csv",
+    "generation_notes": "examples/demo/generation/<run_id>_<variant_id>_T1.md",
+    "solution_code": "examples/demo/solutions/<run_id>_<variant_id>_T1.R",
+    "solution_notes": "examples/demo/solutions/<run_id>_<variant_id>_T1.md",
+    "review": "examples/demo/reviews/<run_id>_review.md",
+    "report": "examples/demo/reports/<run_id>_report.md"
+  },
+  "csv_schema": {
+    "columns": ["group", "value"],
+    "groups": ["A", "B"],
+    "rows_per_group": 30,
+    "missing_values_allowed": false,
+    "decimal_separator": "."
+  },
+  "automatic_r_execution": {
+    "by_coordinator": false,
+    "by_subagents": false,
+    "manual_teacher_run_supported": true,
+    "note": "В демонстрационном режиме агенты не запускают R (в том числе Rscript.exe) и не выполняют скрипты из scripts/. Запрет действует на уровне инструкций агентов, а не динамического отключения shell-разрешения; вычислительный модуль сохраняется для последующего ручного запуска преподавателем и для полного MVP."
+  },
+  "numeric_results_in_demo": {
+    "computed": false,
+    "fabrication_forbidden": true,
+    "verified_claim_forbidden": true,
+    "rule": "Не выдумывать статистики, p-value, df, доверительные интервалы, решения по гипотезам и выводы диагностики. В шаблоне интерпретации использовать явные заполнители (<...>) и явно указывать, что численные расчёты не выполнялись."
+  },
+  "review": {
+    "format": "markdown",
+    "scope": "Методическая проверка двух вариантов T1, проектов решений и формальной сопоставимости; численная верификация не выполняется.",
+    "required_checks": [
+      "correctness_of_conditions",
+      "context_units_range_consistency",
+      "method_task_correspondence",
+      "consistency_of_conditions_solutions_and_grading",
+      "formal_comparability_of_variants",
+      "explicit_list_of_numeric_checks"
+    ],
+    "check_statuses": ["pass", "fail", "not_applicable", "not_verified", "requires_numeric_check"],
+    "overall_statuses": ["methodological_pass_numeric_pending", "needs_fix", "unresolved"],
+    "overall_pass_forbidden_when_numeric_pending": true,
+    "note": "Статус requires_numeric_check означает только проверку, требующую ручного запуска R, и не является ни pass, ни fail. Неподтверждённые обязательные методические проверки (например, отсутствует обязательный материал или проверку нельзя выполнить без R/shell) получают not_verified. Итог methodological_pass_numeric_pending допустим только при прохождении всех обязательных методических проверок, отсутствии fail, not_verified по обязательным проверкам и критических/существенных замечаний и обязательно сопровождается оговоркой, что численная верификация не проводилась."
+  },
+  "grading": {
+    "max_per_task": 10,
+    "max_per_variant": 10,
+    "criteria": [
+      { "id": "hypotheses", "title": "Формулировка статистических гипотез", "points": 2 },
+      { "id": "method", "title": "Выбор и обоснование метода", "points": 2 },
+      { "id": "r_code", "title": "Корректность кода на R", "points": 2 },
+      { "id": "statistic_and_p_value", "title": "Статистика критерия и p-value", "points": 2 },
+      { "id": "decision_and_interpretation", "title": "Статистическое решение и содержательная интерпретация", "points": 2 }
+    ],
+    "note": "В демонстрационном режиме каждый вариант содержит одно задание T1, поэтому максимум за вариант — 10 баллов (не 30, как в полном MVP из трёх заданий).",
+    "alternative_solutions_expert_evaluation": "Методологически обоснованные альтернативные решения подлежат экспертной оценке преподавателем и не должны автоматически считаться ошибочными только из-за несовпадения с эталонным методом."
+  },
+  "comparability": {
+    "requirements": [
+      "same_task_type_and_design",
+      "same_group_sizes",
+      "same_alpha_and_answer_format",
+      "similar_wording_volume_and_complexity",
+      "same_grading_criteria",
+      "distinct_datasets"
+    ],
+    "formal_criteria_are_not_proof_of_empirical_equivalence": true
+  },
+  "manual_verification": {
+    "preserve_existing_scripts": true,
+    "existing_scripts": [
+      "scripts/generate_data.R",
+      "scripts/check_dataset.R",
+      "scripts/solve_task.R"
+    ],
+    "teacher_notes": [
+      "Демонстрационные CSV имеют формат T1 (group,value; 30 A и 30 B) и могут быть проверены преподавателем вручную командой scripts/check_dataset.R.",
+      "Подготовленный Solver R-скрипт демонстрационного варианта предназначен для ручного запуска преподавателем после прогона.",
+      "Скрипты scripts/generate_data.R и scripts/solve_task.R для полного MVP сохраняются без изменений; их ручной запуск описан в docs/computational-module.md."
+    ]
+  },
+  "limits": {
+    "docx_xlsx_export": false,
+    "install_packages": false,
+    "automatic_numeric_verification": false,
+    "security_note": "Запрет запуска R в демо-режиме и ограничение автоматического R согласованными скриптами действуют на уровне инструкций агентов; права OpenCode и права процесса R на уровне ОС не являются песочницей и не отменяют остаточный риск шаблона *Rscript.exe*. Запрет сетевых инструментов агентов не означает отсутствия сетевого взаимодействия OpenCode с провайдером языковой модели.",
+    "status_note": "Демонстрационный прогон demo_01 выполнен: итоговый статус methodological_pass_numeric_pending; численная верификация не выполнялась. Исторические материалы demo_01 не переписываются под новые правила."
+  }
+}

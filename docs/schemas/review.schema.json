@@ -1,0 +1,75 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "review.schema.json",
+  "title": "Отчёт о проверке (reviews/<run_id>/review.json)",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "run_id",
+    "cycle",
+    "mode",
+    "overall_status",
+    "summary",
+    "scope",
+    "checks",
+    "findings",
+    "verified_files"
+  ],
+  "properties": {
+    "schema_version": { "type": "string", "const": "1.0" },
+    "run_id": { "type": "string", "minLength": 1 },
+    "cycle": { "type": "integer", "minimum": 0 },
+    "mode": { "type": "string", "enum": ["smoke_test", "single_task", "full_review"] },
+    "overall_status": { "type": "string", "enum": ["pass", "needs_fix", "unresolved"] },
+    "summary": { "type": "string" },
+    "scope": {
+      "type": "object",
+      "required": ["required_artifacts"],
+      "properties": {
+        "required_artifacts": { "type": "array" }
+      }
+    },
+    "checks": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["check_id", "category", "status", "mandatory", "comment"],
+        "properties": {
+          "check_id": { "type": "string" },
+          "category": { "type": "string" },
+          "status": {
+            "type": "string",
+            "enum": ["pass", "fail", "not_applicable", "not_verified"]
+          },
+          "mandatory": { "type": "boolean" },
+          "comment": { "type": "string" }
+        }
+      }
+    },
+    "comparability_checks": {
+      "type": "array",
+      "description": "Попарные проверки сопоставимости; обязательны для full_review, в остальных режимах not_applicable.",
+      "items": { "type": "object" }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "severity", "description", "recommendation"],
+        "properties": {
+          "id": { "type": "string" },
+          "severity": { "type": "string", "enum": ["critical", "major", "minor"] },
+          "description": { "type": "string" },
+          "recommendation": { "type": "string" }
+        }
+      }
+    },
+    "verified_files": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  },
+  "description": "overall_status='pass' допустим только при отсутствии fail и not_verified по обязательным проверкам и при отсутствии critical/major замечаний. Отсутствие необязательных материалов не является ошибкой.",
+  "additionalProperties": true
+}
