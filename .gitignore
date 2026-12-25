@@ -1,0 +1,32 @@
+# Локальная настройка пути к Rscript зависит от компьютера
+config/runtime.local.json
+
+# Секреты и локальные переменные окружения
+.env
+.env.*
+
+# Каталог локальной сборки для публикации
+release/
+
+# Временные файлы и журналы
+*.tmp
+*.temp
+*.log
+*.bak
+*.swp
+*~
+
+# Локальные настройки и история R
+.Rhistory
+.Rapp.history
+.RData
+.Ruserdata
+.Rprofile
+.Renviron
+.Rproj.user/
+
+# Системные и служебные файлы
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+.DS_Store
